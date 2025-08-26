@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Your Leadership Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideIn 0.8s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .question-container {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .options {
+            display: grid;
+            gap: 16px;
+        }
+
+        .option {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f1f5f9;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8fafc;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .result-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-description {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .characteristics {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .characteristics h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .characteristics ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .characteristics li {
+            padding: 8px 0;
+            color: #555;
+            position: relative;
+            padding-left: 24px;
+        }
+
+        .characteristics li::before {
+            content: '✨';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+        }
+
+        .restart-btn {
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-card {
+                padding: 24px;
+                margin: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .question {
+                font-size: 1.2rem;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="quiz-card">
+            <!-- Header -->
+            <div class="header">
+                <h1>🌟 Discover Your Leadership Style</h1>
+                <p>Answer 15 quick questions to uncover your natural leadership approach and unlock your potential!</p>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <!-- Questions -->
+            <div id="questionContainer">
+                <!-- Questions will be dynamically generated here -->
+            </div>
+
+            <!-- Result Container -->
+            <div class="result-container" id="resultContainer">
+                <div class="result-icon" id="resultIcon"></div>
+                <h2 class="result-title" id="resultTitle"></h2>
+                <p class="result-description" id="resultDescription"></p>
+                <div class="characteristics" id="characteristics"></div>
+                <button class="btn btn-primary restart-btn" onclick="restartQuiz()">Take Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "When your team faces a major challenge, what's your first instinct?",
+                options: [
+                    { text: "Inspire them with a vision of success", type: "transformational" },
+                    { text: "Ask how I can support them", type: "servant" },
+                    { text: "Share my honest thoughts about the situation", type: "authentic" },
+                    { text: "Guide them through problem-solving steps", type: "coaching" }
+                ]
+            },
+            {
+                text: "How do you prefer to make important decisions?",
+                options: [
+                    { text: "Gather input from everyone involved", type: "democratic" },
+                    { text: "Adapt based on the current situation", type: "adaptive" },
+                    { text: "Consider how it affects people's feelings", type: "empathetic" },
+                    { text: "Align it with our long-term vision", type: "visionary" }
+                ]
+            },
+            {
+                text: "What motivates you most as a leader?",
+                options: [
+                    { text: "Helping my team grow and succeed", type: "servant" },
+                    { text: "Creating positive change", type: "transformational" },
+                    { text: "Building genuine connections", type: "authentic" },
+                    { text: "Developing people's skills", type: "coaching" }
+                ]
+            },
+            {
+                text: "When someone on your team is struggling, you typically:",
+                options: [
+                    { text: "Listen to understand their emotions", type: "empathetic" },
+                    { text: "Work with them to find solutions", type: "coaching" },
+                    { text: "Ask the team for ideas to help", type: "democratic" },
+                    { text: "Adjust your approach to their needs", type: "adaptive" }
+                ]
+            },
+            {
+                text: "Your leadership style is best described as:",
+                options: [
+                    { text: "Future-focused and inspiring", type: "visionary" },
+                    { text: "People-first and supportive", type: "servant" },
+                    { text: "Genuine and transparent", type: "authentic" },
+                    { text: "Growth-oriented and developmental", type: "coaching" }
+                ]
+            },
+            {
+                text: "In meetings, you tend to:",
+                options: [
+                    { text: "Make sure everyone's voice is heard", type: "democratic" },
+                    { text: "Focus on how decisions affect people", type: "empathetic" },
+                    { text: "Paint the big picture of where we're going", type: "visionary" },
+                    { text: "Change your approach based on what's needed", type: "adaptive" }
+                ]
+            },
+            {
+                text: "What's your approach to team conflicts?",
+                options: [
+                    { text: "Help them see the bigger purpose", type: "transformational" },
+                    { text: "Focus on understanding everyone's feelings", type: "empathetic" },
+                    { text: "Be honest about what I observe", type: "authentic" },
+                    { text: "Facilitate a group discussion", type: "democratic" }
+                ]
+            },
+            {
+                text: "How do you handle unexpected changes?",
+                options: [
+                    { text: "Quickly adjust my leadership style", type: "adaptive" },
+                    { text: "Focus on supporting my team through it", type: "servant" },
+                    { text: "Use it as a coaching opportunity", type: "coaching" },
+                    { text: "Connect it to our vision", type: "visionary" }
+                ]
+            },
+            {
+                text: "Your team would say you're known for:",
+                options: [
+                    { text: "Being authentic and real", type: "authentic" },
+                    { text: "Caring about their wellbeing", type: "empathetic" },
+                    { text: "Inspiring them to be their best", type: "transformational" },
+                    { text: "Including everyone in decisions", type: "democratic" }
+                ]
+            },
+            {
+                text: "When setting goals, you focus on:",
+                options: [
+                    { text: "How to develop people along the way", type: "coaching" },
+                    { text: "Creating an inspiring future vision", type: "visionary" },
+                    { text: "What the team needs to succeed", type: "servant" },
+                    { text: "Being flexible as circumstances change", type: "adaptive" }
+                ]
+            },
+            {
+                text: "Your communication style is:",
+                options: [
+                    { text: "Open, honest, and transparent", type: "authentic" },
+                    { text: "Inspiring and motivational", type: "transformational" },
+                    { text: "Inclusive and collaborative", type: "democratic" },
+                    { text: "Caring and considerate", type: "empathetic" }
+                ]
+            },
+            {
+                text: "What drives your leadership decisions?",
+                options: [
+                    { text: "What's best for my team's growth", type: "servant" },
+                    { text: "How to adapt to current needs", type: "adaptive" },
+                    { text: "Helping people learn and develop", type: "coaching" },
+                    { text: "Moving toward our shared vision", type: "visionary" }
+                ]
+            },
+            {
+                text: "In challenging times, your team looks to you for:",
+                options: [
+                    { text: "Emotional support and understanding", type: "empathetic" },
+                    { text: "Honest, authentic leadership", type: "authentic" },
+                    { text: "Inspiration and hope", type: "transformational" },
+                    { text: "Collaborative problem-solving", type: "democratic" }
+                ]
+            },
+            {
+                text: "Your greatest leadership strength is:",
+                options: [
+                    { text: "Flexibility and adaptability", type: "adaptive" },
+                    { text: "Developing others' potential", type: "coaching" },
+                    { text: "Creating compelling visions", type: "visionary" },
+                    { text: "Putting people first", type: "servant" }
+                ]
+            },
+            {
+                text: "Success to you means:",
+                options: [
+                    { text: "People feeling valued and heard", type: "empathetic" },
+                    { text: "Staying true to my values", type: "authentic" },
+                    { text: "Achieving transformational change", type: "transformational" },
+                    { text: "Everyone having a voice in our success", type: "democratic" }
+                ]
+            }
+        ];
+
+        const leadershipStyles = {
+            transformational: {
+                title: "Transformational Leader",
+                icon: "🔥",
+                description: "You inspire people to achieve big goals and grow personally. You're the kind of leader who doesn't just manage - you motivate people to become their best selves and create meaningful change.",
+                characteristics: [
+                    "You inspire and motivate others to exceed expectations",
+                    "You focus on personal growth and development",
+                    "You create vision and drive positive change",
+                    "You build strong emotional connections with your team",
+                    "You encourage innovation and creative thinking"
+                ]
+            },
+            servant: {
+                title: "Servant Leader",
+                icon: "❤️",
+                description: "You put your team's needs first and focus on helping others succeed. You believe that by serving your team, you create an environment where everyone can thrive and achieve great results together.",
+                characteristics: [
+                    "You prioritize your team's needs and wellbeing",
+                    "You focus on helping others grow and succeed",
+                    "You listen actively and show genuine care",
+                    "You empower others to make decisions",
+                    "You build trust through service and support"
+                ]
+            },
+            authentic: {
+                title: "Authentic Leader",
+                icon: "✨",
+                description: "You lead with genuine honesty and stay true to your values. People trust you because you're real, transparent, and consistent. You believe that authenticity creates the strongest foundation for leadership.",
+                characteristics: [
+                    "You're genuine and true to your values",
+                    "You communicate with honesty and transparency",
+                    "You admit mistakes and learn from them",
+                    "You build trust through consistency",
+                    "You encourage others to be authentic too"
+                ]
+            },
+            coaching: {
+                title: "Coaching Leader",
+                icon: "🎯",
+                description: "You develop people through guidance, feedback, and skill-building. You see potential in everyone and love helping others discover their strengths and overcome challenges to reach their goals.",
+                characteristics: [
+                    "You focus on developing others' skills and abilities",
+                    "You provide regular feedback and guidance",
+                    "You ask powerful questions to help people think",
+                    "You celebrate learning and growth",
+                    "You help people discover their own solutions"
+                ]
+            },
+            democratic: {
+                title: "Democratic Leader",
+                icon: "🗳️",
+                description: "You believe everyone's voice matters and include your team in decision-making. You create an environment where people feel heard, valued, and part of the solution to challenges.",
+                characteristics: [
+                    "You value everyone's input and ideas",
+                    "You include others in decision-making",
+                    "You create open, collaborative environments",
+                    "You build consensus and shared ownership",
+                    "You respect diverse perspectives and opinions"
+                ]
+            },
+            adaptive: {
+                title: "Adaptive Leader",
+                icon: "🔄",
+                description: "You're flexible and change your approach based on what each situation needs. You understand that great leadership isn't one-size-fits-all, and you adjust your style to get the best results.",
+                characteristics: [
+                    "You adjust your style based on situations",
+                    "You're flexible and responsive to change",
+                    "You read situations and people well",
+                    "You use different approaches for different challenges",
+                    "You help others navigate uncertainty"
+                ]
+            },
+            empathetic: {
+                title: "Empathetic Leader",
+                icon: "💙",
+                description: "You understand and care deeply about people's feelings and experiences. You create psychological safety where people feel understood, supported, and valued as whole human beings.",
+                characteristics: [
+                    "You understand and respond to others' emotions",
+                    "You create psychological safety for your team",
+                    "You show genuine care for people as individuals",
+                    "You consider emotional impact in decisions",
+                    "You help people feel heard and valued"
+                ]
+            },
+            visionary: {
+                title: "Visionary Leader",
+                icon: "🌟",
+                description: "You create compelling visions of the future and motivate others to work toward ambitious goals. You help people see the bigger picture and inspire them to be part of something meaningful.",
+                characteristics: [
+                    "You create inspiring visions of the future",
+                    "You help others see the big picture",
+                    "You motivate people toward ambitious goals",
+                    "You communicate purpose and meaning",
+                    "You turn ideas into compelling realities"
+                ]
+            }
+        };
+
+        let currentQuestion = 0;
+        let answers = [];
+
+        function initializeQuiz() {
+            showQuestion(0);
+            updateProgress();
+        }
+
+        function showQuestion(index) {
+            const container = document.getElementById('questionContainer');
+            const question = questions[index];
+            
+            container.innerHTML = `
+                <div class="question-container active">
+                    <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+                    <div class="question">${question.text}</div>
+                    <div class="options">
+                        ${question.options.map((option, i) => `
+                            <div class="option" onclick="selectOption(${i}, '${option.type}')">
+                                ${option.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="navigation">
+                        ${index > 0 ? `<button class="btn btn-secondary" onclick="previousQuestion()">Previous</button>` : '<div></div>'}
+                        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="opacity: 0.5;" disabled>Next</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectOption(optionIndex, type) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[optionIndex].classList.add('selected');
+            
+            answers[currentQuestion] = type;
+            
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.style.opacity = '1';
+            nextBtn.disabled = false;
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion]) {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    showQuestion(currentQuestion);
+                    updateProgress();
+                } else {
+                    showResults();
+                }
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            const styleCounts = {};
+            
+            answers.forEach(answer => {
+                styleCounts[answer] = (styleCounts[answer] || 0) + 1;
+            });
+            
+            const dominantStyle = Object.keys(styleCounts).reduce((a, b) => 
+                styleCounts[a] > styleCounts[b] ? a : b
+            );
+            
+            const result = leadershipStyles[dominantStyle];
+            
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('progressBar').style.display = 'none';
+            
+            const resultContainer = document.getElementById('resultContainer');
+            document.getElementById('resultIcon').textContent = result.icon;
+            document.getElementById('resultTitle').textContent = result.title;
+            document.getElementById('resultDescription').textContent = result.description;
+            
+            const characteristics = document.getElementById('characteristics');
+            characteristics.innerHTML = `
+                <h3>Your Leadership Characteristics:</h3>
+                <ul>
+                    ${result.characteristics.map(char => `<li>${char}</li>`).join('')}
+                </ul>
+            `;
+            
+            resultContainer.style.display = 'block';
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = [];
+            document.getElementById('resultContainer').style.display = 'none';
+            document.getElementById('progressBar').style.display = 'block';
+            showQuestion(0);
+            updateProgress();
+        }
+
+        // Initialize the quiz when the page loads
+        window.onload = initializeQuiz;
+    </script>
+</body>
+</html>
